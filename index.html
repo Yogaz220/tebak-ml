@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Tebak Hero ML</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500&display=swap" rel="stylesheet">
+
+<style>
+body{
+  margin:0;
+  background:#0b0f1a;
+  color:#fff;
+  font-family:'Orbitron',sans-serif;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  height:100vh;
+}
+#app{
+  width:100%;
+  max-width:420px;
+  padding:20px;
+  text-align:center;
+}
+.hidden{display:none;}
+button{
+  padding:12px 20px;
+  margin:8px;
+  border:none;
+  border-radius:10px;
+  background:#1f6bff;
+  color:white;
+  font-size:16px;
+}
+input{
+  width:100%;
+  padding:12px;
+  border-radius:10px;
+  border:none;
+  margin-top:10px;
+  font-size:16px;
+}
+.hero{
+  width:200px;
+  height:200px;
+  margin:20px auto;
+  background:#000;
+  border-radius:20px;
+  position:relative;
+  overflow:hidden;
+}
+.hero::after{
+  content:"?";
+  position:absolute;
+  inset:0;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  font-size:120px;
+  opacity:0.2;
+}
+.fade{
+  animation:fade 0.6s;
+}
+@keyframes fade{
+  from{opacity:0;transform:scale(0.9)}
+  to{opacity:1;transform:scale(1)}
+}
+.shake{
+  animation:shake 0.3s;
+}
+@keyframes shake{
+  0%{transform:translateX(0)}
+  25%{transform:translateX(-5px)}
+  50%{transform:translateX(5px)}
+  75%{transform:translateX(-5px)}
+  100%{transform:translateX(0)}
+}
+</style>
+</head>
+
+<body>
+<div id="app">
+
+<!-- MENU -->
+<div id="menu">
+<h2>🧠 Tebak Hero ML</h2>
+<button onclick="startGame('normal')">Normal</button>
+<button onclick="startGame('streak')">Streak</button>
+<button onclick="startGame('time')">Time Attack</button>
+<button id="audioBtn">🔊 Aktifkan Musik</button>
+</div>
+
+<!-- GAME -->
+<div id="game" class="hidden">
+<div id="info"></div>
+<div class="hero fade"></div>
+<input id="answer" placeholder="Ketik nama hero...">
+<button onclick="submit()">TEBAK</button>
+<p id="notif"></p>
+</div>
+
+</div>
+
+<audio id="bgm" loop src="https://cdn.pixabay.com/audio/2022/03/15/audio_9c1b0b6c7f.mp3"></audio>
+<audio id="correct" src="https://cdn.pixabay.com/audio/2022/03/15/audio_2a1d1d5c57.mp3"></audio>
+<audio id="wrong" src="https://cdn.pixabay.com/audio/2022/03/15/audio_6c1f4e6c4d.mp3"></audio>
+
+<script>
+const heroes=[
+"Aamon","Akai","Aldous","Alice","Alpha","Alucard","Angela","Argus","Atlas","Aurora",
+"Balmond","Bane","Barats","Baxia","Beatrix","Belerick","Benedetta","Brody",
+"Bruno","Cecilion","Chang'e","Chou","Clint","Cyclops","Diggie","Estes","Eudora",
+"Fanny","Franco","Gatotkaca","Gloo","Granger","Grock","Guinevere","Hanabi","Harith",
+"Hayabusa","Helcurt","Hilda","Jawhead","Johnson","Kadita","Kagura","Karina","Karrie",
+"Khaleed","Lancelot","Layla","Leomord","Ling","Luo Yi","Lylia","Martis","Masha",
+"Minotaur","Moskov","Nana","Natalia","Paquito","Pharsa","Popol","Rafaela","Roger",
+"Ruby","Saber","Selena","Sun","Thamuz","Tigreal","Valentina","Valir","Vexana","Wanwan","X.Borg","Yin","Yu Zhong","Yve","Zilong"
+];
+
+let mode="",idx=0,tries=0,streak=0,time=60,timer;
+
+const menu=document.getElementById("menu");
+const game=document.getElementById("game");
+const notif=document.getElementById("notif");
+const info=document.getElementById("info");
+
+document.getElementById("audioBtn").onclick=()=>{
+  document.getElementById("bgm").volume=0.3;
+  document.getElementById("bgm").play();
+};
+
+function startGame(m){
+  mode=m;
+  idx=0;tries=0;streak=0;time=60;
+  menu.classList.add("hidden");
+  game.classList.remove("hidden");
+  nextHero();
+  if(mode==="time"){
+    timer=setInterval(()=>{
+      time--;
+      info.innerText="⏱️ "+time+" detik";
+      if(time<=0) endGame();
+    },1000);
+  }
+}
+
+function nextHero(){
+  document.querySelector(".hero").className="hero fade";
+  document.getElementById("answer").value="";
+  notif.innerText="";
+  tries=0;
+  info.innerText=mode==="streak"?"🔥 Streak: "+streak:"";
+}
+
+function submit(){
+  const val=document.getElementById("answer").value.trim().toLowerCase();
+  if(val===heroes[idx].toLowerCase()){
+    document.getElementById("correct").play();
+    streak++;
+    idx++;
+    if(idx>=heroes.length) endGame();
+    else nextHero();
+  }else{
+    document.getElementById("wrong").play();
+    tries++;
+    notif.innerText="❌ Salah!";
+    document.getElementById("answer").classList.add("shake");
+    setTimeout(()=>document.getElementById("answer").classList.remove("shake"),300);
+
+    if(mode==="streak") endGame();
+    if(tries>=3){
+      notif.innerText="💡 Clue: "+heroes[idx][0];
+    }
+  }
+}
+
+function endGame(){
+  clearInterval(timer);
+  alert("Game selesai!\nStreak: "+streak);
+  location.reload();
+}
+</script>
+</body>
+</html>
